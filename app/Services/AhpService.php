@@ -120,11 +120,16 @@ class AhpService
             $weights[$i] = $rowTotal / $n;
         }
 
-        // Langkah 3: lambda max = jumlah (jumlah kolom ke-j x bobot ke-j)
+        // Langkah 3: lambda max = rata-rata dari (A x w)_i / w_i
         $lambdaMax = 0.0;
-        for ($j = 0; $j < $n; $j++) {
-            $lambdaMax += $colSums[$j] * $weights[$j];
+        for ($i = 0; $i < $n; $i++) {
+            $aw = 0.0;
+            for ($j = 0; $j < $n; $j++) {
+                $aw += $matrix[$i][$j] * $weights[$j];
+            }
+            $lambdaMax += $weights[$i] > 0 ? $aw / $weights[$i] : 0.0;
         }
+        $lambdaMax /= $n;
 
         // Langkah 4: Consistency Index, CI = (lambda max - n) / (n - 1)
         $ci = $n > 1 ? max(0.0, ($lambdaMax - $n) / ($n - 1)) : 0.0;
